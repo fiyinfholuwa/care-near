@@ -27,7 +27,7 @@ export function ForFacilities() {
             >
               <BadgeCheck className={`h-8 w-8 shrink-0 ${done === forFacilities.steps.length ? "text-primary" : "text-slate-300"}`} aria-hidden="true" />
               <div>
-                <p className="font-bold">Greenlife Pharmacy</p>
+                <p className="font-bold">Greenleaf Pharmacy</p>
                 <p className="text-xs text-slate-500">{done === forFacilities.steps.length ? "Verified · last checked today" : "Verification in progress"}</p>
               </div>
             </motion.div>

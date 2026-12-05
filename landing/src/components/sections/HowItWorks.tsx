@@ -57,7 +57,7 @@ function StepPreview({ step }: { step: number }) {
         <p className="mt-1 text-sm text-slate-600">Paracetamol 500mg · 2 tabs × 3 daily · 3 days</p>
       </div>
       <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Get it near you</p>
-      {[["Greenlife Pharmacy", "4 min"], ["Lekki Care Pharmacy", "7 min"]].map(([n, t]) => (
+      {[["Greenleaf Pharmacy", "4 min"], ["Lekki Care Pharmacy", "7 min"]].map(([n, t]) => (
         <div key={n} className="flex items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 text-sm shadow-sm">
           <span className="font-semibold">{n}</span>
           <span className="shrink-0 rounded-full bg-mint px-2 py-0.5 text-xs font-semibold text-primary-dark">{t} walk</span>

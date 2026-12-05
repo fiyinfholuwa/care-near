@@ -14,7 +14,7 @@ const pins = [
 ];
 
 const cards = [
-  { name: "Greenlife Pharmacy", meta: "4 min walk", status: "Open until 11pm" },
+  { name: "Greenleaf Pharmacy", meta: "4 min walk", status: "Open until 11pm" },
   { name: "Palmgrove Family Clinic", meta: "5 min walk", status: "Open until 8pm" },
   { name: "ClearPath Diagnostics", meta: "6 min walk", status: "Closes in 40 min" },
 ];

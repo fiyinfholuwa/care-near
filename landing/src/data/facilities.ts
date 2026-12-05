@@ -11,7 +11,7 @@ export interface Category {
 
 export const categories: Category[] = [
   { id: "pharmacy", label: "Pharmacies", emoji: "💊", examples: [
-    { name: "Greenlife Pharmacy", walk: 4, open: "Open until 11pm" },
+    { name: "Greenleaf Pharmacy", walk: 4, open: "Open until 11pm" },
     { name: "Lekki Care Pharmacy", walk: 7, open: "Open 24 hours" } ] },
   { id: "hospital", label: "Hospitals", emoji: "🏥", examples: [
     { name: "Harbourview Hospital", walk: 9, open: "Open 24 hours" },
@@ -56,7 +56,7 @@ export interface NearbyPlace {
 }
 
 export const nearbyPlaces: NearbyPlace[] = [
-  { name: "Greenlife Pharmacy", type: "Pharmacy", walk: 4, status: "open", hours: "Open until 11pm", verified: true, rating: 4.8 },
+  { name: "Greenleaf Pharmacy", type: "Pharmacy", walk: 4, status: "open", hours: "Open until 11pm", verified: true, rating: 4.8 },
   { name: "Palmgrove Family Clinic", type: "Clinic", walk: 5, status: "open", hours: "Open until 8pm", verified: true, rating: 4.6 },
   { name: "Fitness Lounge VI", type: "Gym", walk: 5, status: "open", hours: "Open until 10pm", verified: false, rating: 4.3 },
   { name: "ClearPath Diagnostics", type: "Lab", walk: 6, status: "closing", hours: "Closes in 40 min", verified: true, rating: 4.5 },

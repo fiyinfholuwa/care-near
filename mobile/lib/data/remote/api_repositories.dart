@@ -10,6 +10,7 @@ import '../../core/network/api_client.dart';
 import '../../core/utils/geo.dart';
 import '../drug_safety.dart';
 import '../mock/mock_data.dart';
+import '../mock/mock_facility_owner_repository.dart';
 import '../models/models.dart';
 import '../repositories/repositories.dart';
 
@@ -470,4 +471,114 @@ class ApiPracticeRepository implements PracticeRepository {
   @override
   Future<Payout> requestPayout(int amount) async =>
       Payout.fromJson(await _api.post('/payouts', idempotencyKey: 'po_${DateTime.now().millisecondsSinceEpoch}', body: {'amount': amount}) as _Json);
+}
+
+// ===================================================================== Facility owners
+
+class ApiFacilityOwnerRepository implements FacilityOwnerRepository {
+  ApiFacilityOwnerRepository(this._api);
+  final ApiClient _api;
+
+  @override
+  Future<FacilityWorkspace> workspace() async {
+    final j = await _api.get('/facilities/me/workspace') as _Json;
+    final stats = j['stats'] as _Json?;
+    final sub = j['subscription'] as _Json?;
+    return FacilityWorkspace(
+      application: j['application'] == null ? null : FacilityApplication.fromJson(j['application'] as _Json),
+      facility: j['facility'] == null ? null : Facility.fromJson(j['facility'] as _Json),
+      stats: stats == null
+          ? null
+          : ListingStats(
+              views: stats['views'] as int,
+              calls: stats['calls'] as int,
+              directions: stats['directions'] as int,
+              saves: stats['saves'] as int,
+              dailyViews: List<int>.from(stats['dailyViews'] as List),
+              prescriptionHandoffs: stats['prescriptionHandoffs'] as int? ?? 0,
+              searchAppearances: stats['searchAppearances'] as int? ?? 0,
+            ),
+      subscription: sub == null
+          ? null
+          : FacilitySubscription(planId: sub['planId'] as String, renewsAt: DateTime.parse(sub['renewsAt'] as String), active: sub['active'] as bool),
+      changeRequests: _list(j['changeRequests'] ?? const [], (c) => ChangeRequest(
+            id: c['id'] as String,
+            summary: c['summary'] as String,
+            submittedAt: DateTime.parse(c['submittedAt'] as String),
+            status: ApplicationStatus.fromString(c['status'] as String?),
+          )),
+      openReports: j['openReports'] as int? ?? 0,
+    );
+  }
+
+  @override
+  Future<List<Facility>> searchClaimable(String query) async =>
+      _list(await _api.get('/facilities/claimable', query: {'q': query}), Facility.fromJson);
+
+  @override
+  Future<List<DuplicateCandidate>> findDuplicates(String name, LatLngPoint location) async => _list(
+        await _api.get('/facilities/duplicates', query: {'name': name, ...location.toJson()}),
+        (j) => DuplicateCandidate(
+          facility: Facility.fromJson(j['facility'] as _Json),
+          distanceMeters: (j['distanceMeters'] as num).toDouble(),
+          reason: j['reason'] as String? ?? 'Possible duplicate',
+        ),
+      );
+
+  @override
+  Future<FacilityApplication> saveDraft(FacilityApplication draft) async =>
+      FacilityApplication.fromJson(await _api.post('/facilities/applications/draft', body: draft.toJson()) as _Json);
+
+  @override
+  Future<UploadedDocument> uploadDocument(FacilityDocType type, String fileName) async =>
+      // Real upload: request a pre-signed S3 URL, PUT the file, then confirm.
+      UploadedDocument.fromJson(await _api.post('/facilities/applications/documents', body: {'type': type.name, 'fileName': fileName}) as _Json);
+
+  @override
+  Future<FacilityApplication> submit(FacilityApplication application) async => FacilityApplication.fromJson(
+      await _api.post('/facilities/applications', idempotencyKey: 'fapp_${application.id}', body: application.toJson()) as _Json);
+
+  @override
+  Future<ChangeRequest> requestListingChange(FacilityApplication changes, String summary) async {
+    final c = await _api.post('/facilities/me/change-requests', body: {'summary': summary, 'changes': changes.toJson()}) as _Json;
+    return ChangeRequest(
+      id: c['id'] as String,
+      summary: c['summary'] as String,
+      submittedAt: DateTime.parse(c['submittedAt'] as String),
+      status: ApplicationStatus.fromString(c['status'] as String?),
+    );
+  }
+
+  @override
+  Future<List<FacilityReview>> reviews() async => _list(
+        await _api.get('/facilities/me/reviews'),
+        (j) => FacilityReview(
+          author: j['author'] as String,
+          stars: j['stars'] as int,
+          text: j['text'] as String? ?? '',
+          date: DateTime.parse(j['date'] as String),
+          reply: j['reply'] as String?,
+        ),
+      );
+
+  @override
+  Future<void> replyToReview(int index, String reply) => _api.post('/facilities/me/reviews/$index/reply', body: {'reply': reply});
+
+  @override
+  List<FacilityPlan> get plans => MockFacilityPlans.plans;
+
+  @override
+  Future<FacilitySubscription> subscribe(String planId, PaymentMethod method) async {
+    final j = await _api.post('/subscriptions', idempotencyKey: 'sub_${planId}_${DateTime.now().millisecondsSinceEpoch ~/ 60000}', body: {'planId': planId, 'method': method.name}) as _Json;
+    return FacilitySubscription(planId: j['planId'] as String, renewsAt: DateTime.parse(j['renewsAt'] as String), active: j['active'] as bool);
+  }
+
+  @override
+  Future<FacilityApplication> simulateReview(ApplicationStatus decision) =>
+      throw ApiException('Review decisions are made by verification officers in the admin dashboard.');
+}
+
+/// Plan catalogue shown before the pricing endpoint is available.
+class MockFacilityPlans {
+  static List<FacilityPlan> get plans => MockFacilityOwnerRepository().plans;
 }

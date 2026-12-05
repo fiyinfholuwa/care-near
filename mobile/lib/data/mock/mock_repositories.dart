@@ -16,6 +16,11 @@ String _id(String prefix) => '${prefix}_${DateTime.now().microsecondsSinceEpoch.
 // ===================================================================== Auth
 
 class MockAuthRepository implements AuthRepository {
+  MockAuthRepository({this.onNewUser});
+
+  /// Lets other demo repositories reset state for a brand-new account.
+  final void Function(UserRole role)? onNewUser;
+
   UserRole _role = UserRole.patient;
   bool _isNew = false;
 
@@ -34,14 +39,14 @@ class MockAuthRepository implements AuthRepository {
     await _delay();
     if (code != MockData.otpCode) throw ApiException('That code is not correct. Use ${MockData.otpCode} in the demo.');
     _role = role;
-    final user = role == UserRole.doctor ? MockData.doctorUser : MockData.patientUser;
-    return AuthSession(token: 'demo-token', user: user, isNewUser: _isNew);
+    if (_isNew) onNewUser?.call(role);
+    return AuthSession(token: 'demo-token', user: _userFor(role), isNewUser: _isNew);
   }
 
   @override
   Future<AppUser> completeRegistration(RegistrationData data) async {
     await _delay();
-    final base = _role == UserRole.doctor ? MockData.doctorUser : MockData.patientUser;
+    final base = _userFor(_role);
     return AppUser(
       id: base.id,
       name: data.role == UserRole.doctor && !data.name.startsWith('Dr.') ? 'Dr. ${data.name}' : data.name,
@@ -56,6 +61,12 @@ class MockAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() async {}
+
+  AppUser _userFor(UserRole role) => switch (role) {
+        UserRole.doctor => MockData.doctorUser,
+        UserRole.facility => MockData.facilityUser,
+        UserRole.patient => MockData.patientUser,
+      };
 }
 
 // ===================================================================== Facilities

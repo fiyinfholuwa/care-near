@@ -32,6 +32,7 @@ class SessionController extends ChangeNotifier {
   String? get pendingPhone => _pendingPhone;
   UserRole get pendingRole => _pendingRole;
   bool get isDoctor => _user?.role == UserRole.doctor;
+  bool get isFacility => _user?.role == UserRole.facility;
 
   LocationFix get location => _locationFix ?? const LocationFix(MockData.origin, 'Yaba, Lagos');
   LocationPermissionResult? get permission => _permission;
@@ -42,7 +43,7 @@ class SessionController extends ChangeNotifier {
     _seenOnboarding = prefs.getBool('seen_onboarding') ?? false;
     if (AppConfig.useMockData && AppConfig.demoRole.isNotEmpty) {
       _seenOnboarding = true;
-      await demoSignIn(AppConfig.demoRole == 'doctor' ? UserRole.doctor : UserRole.patient);
+      await demoSignIn(userRoleFromString(AppConfig.demoRole));
     }
     _initialised = true;
     notifyListeners();
@@ -75,7 +76,12 @@ class SessionController extends ChangeNotifier {
 
   /// Demo shortcut used on the login screen.
   Future<void> demoSignIn(UserRole role) async {
-    await requestOtp(role == UserRole.doctor ? MockData.doctorUser.phone : MockData.patientUser.phone, role);
+    final phone = switch (role) {
+      UserRole.doctor => MockData.doctorUser.phone,
+      UserRole.facility => '+2348061231111',
+      UserRole.patient => MockData.patientUser.phone,
+    };
+    await requestOtp(phone, role);
     await verifyOtp(MockData.otpCode);
   }
 

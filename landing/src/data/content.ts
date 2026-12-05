@@ -77,9 +77,15 @@ export const forDoctors = {
 
 export const forFacilities = {
   title: "Be found by people who need you.",
-  body: "Claim your free listing, update your hours and services, and get a verified badge so patients trust and visit you.",
+  body: "Claim your free listing, update your hours and services, and get a verified badge so patients trust and visit you. Not on the map yet? Register your pharmacy, hospital, clinic or lab in the CareNear app.",
   cta: "Claim your listing",
-  steps: ["Search your facility", "Verify ownership", "Update hours & services", "Earn the verified badge"],
+  steps: [
+    "Get the app and sign in as a Facility",
+    "Claim your listing or register a new one",
+    "Pin your entrance, add hours & services",
+    "Upload licences (PCN, HEFAMAA, MLSCN)",
+    "Verified within 72 hours",
+  ],
 };
 
 export const safety = {

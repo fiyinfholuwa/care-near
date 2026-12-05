@@ -75,6 +75,16 @@ class MockData {
     sex: 'Male',
   );
 
+  static final facilityUser = AppUser(
+    id: 'usr_chinedu',
+    name: 'Chinedu Okeke',
+    phone: '+2348061230000',
+    email: 'chinedu@greenleafpharmacy.ng',
+    role: UserRole.facility,
+    avatarUrl: Img.chinedu,
+    sex: 'Male',
+  );
+
   // ------------------------------------------------------------ Doctors
 
   static DateTime _inMinutes(int m) => DateTime.now().add(Duration(minutes: m));

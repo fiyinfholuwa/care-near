@@ -15,6 +15,12 @@ import '../features/doctor/patients/doctor_patients_screen.dart';
 import '../features/doctor/profile/doctor_profile_screen.dart';
 import '../features/doctor/schedule/availability_screen.dart';
 import '../features/doctor/schedule/doctor_schedule_screen.dart';
+import '../features/facility/account/facility_account_screen.dart';
+import '../features/facility/listing/facility_listing_screen.dart';
+import '../features/facility/onboarding/facility_onboarding_screen.dart';
+import '../features/facility/overview/facility_overview_screen.dart';
+import '../features/facility/plans/facility_plans_screen.dart';
+import '../features/facility/reviews/facility_reviews_screen.dart';
 import '../features/patient/appointments/appointments_screen.dart';
 import '../features/patient/consult/consult_room_screen.dart';
 import '../features/patient/consult/consult_summary_screen.dart';
@@ -83,7 +89,17 @@ class Routes {
   static const drAvailability = '/dr/availability';
   static String drConsult(String id) => '/dr/consult/$id';
   static String drPrescribe(String id) => '/dr/consult/$id/prescribe';
+
+  // Facility representatives
+  static const facHome = '/fac';
+  static const facListing = '/fac/listing';
+  static const facReviews = '/fac/reviews';
+  static const facAccount = '/fac/account';
+  static const facOnboarding = '/fac/onboarding';
+  static const facPlans = '/fac/plans';
 }
+
+bool _inArea(String loc, String prefix) => loc == prefix || loc.startsWith('$prefix/');
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -102,12 +118,21 @@ GoRouter buildRouter(SessionController session) {
         if (loc == Routes.splash) return session.seenOnboarding ? Routes.login : Routes.onboarding;
         return publicRoutes.contains(loc) ? null : Routes.login;
       }
-      final home = session.isDoctor ? Routes.drHome : Routes.home;
+      final role = session.user!.role;
+      final home = switch (role) {
+        UserRole.doctor => Routes.drHome,
+        UserRole.facility => Routes.facHome,
+        UserRole.patient => Routes.home,
+      };
       if (publicRoutes.contains(loc) || loc == Routes.register) return home;
       // Keep each role inside its own area.
-      if (session.isDoctor && !loc.startsWith('/dr')) return Routes.drHome;
-      if (!session.isDoctor && loc.startsWith('/dr')) return Routes.home;
-      return null;
+      final inDoctor = _inArea(loc, '/dr');
+      final inFacility = _inArea(loc, '/fac');
+      return switch (role) {
+        UserRole.doctor => inDoctor ? null : home,
+        UserRole.facility => inFacility ? null : home,
+        UserRole.patient => (inDoctor || inFacility) ? home : null,
+      };
     },
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
@@ -176,6 +201,22 @@ GoRouter buildRouter(SessionController session) {
         ],
       ),
       GoRoute(path: Routes.drAvailability, parentNavigatorKey: _rootKey, builder: (_, _) => const AvailabilityScreen()),
+      // ---------------------------------------------------------- Facility
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(shell: shell, destinations: facilityDestinations),
+        branches: [
+          StatefulShellBranch(routes: [GoRoute(path: Routes.facHome, builder: (_, _) => const FacilityOverviewScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: Routes.facListing, builder: (_, _) => const FacilityListingScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: Routes.facReviews, builder: (_, _) => const FacilityReviewsScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: Routes.facAccount, builder: (_, _) => const FacilityAccountScreen())]),
+        ],
+      ),
+      GoRoute(
+        path: Routes.facOnboarding,
+        parentNavigatorKey: _rootKey,
+        builder: (_, s) => FacilityOnboardingScreen(initialKind: s.extra as ApplicationKind?),
+      ),
+      GoRoute(path: Routes.facPlans, parentNavigatorKey: _rootKey, builder: (_, _) => const FacilityPlansScreen()),
       GoRoute(
         path: '/dr/consult/:id',
         parentNavigatorKey: _rootKey,

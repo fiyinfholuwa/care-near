@@ -1,7 +1,10 @@
 # CareNear mobile (Flutter)
 
 Patient and doctor app for CareNear, built from `../CareNear PRD Telemedicine + Medical Geolocation Platform.md`.
-One app, role-based login (PRD §5): patients get **Home · Discover · Consults · Appointments · Profile**, doctors get **Dashboard · Schedule · Patients · Earnings · Profile**.
+One app, role-based login (PRD §5, §9):
+- **Patients**: Home · Discover · Consults · Bookings · Profile
+- **Doctors**: Dashboard · Schedule · Patients · Earnings · Profile
+- **Facilities** (pharmacies, hospitals, clinics, labs): Overview · Listing · Reviews · Account
 
 ## Run
 
@@ -10,11 +13,24 @@ flutter pub get
 flutter run                                   # demo data (default)
 flutter run --dart-define=DEMO_ROLE=patient   # skip login as Amaka (patient)
 flutter run --dart-define=DEMO_ROLE=doctor    # skip login as Dr. Bello
+flutter run --dart-define=DEMO_ROLE=facility  # skip login as Greenleaf Pharmacy's owner (approved)
 flutter run --dart-define=DEMO_ROLE=patient --dart-define=DEMO_ROUTE=/emergency   # open a screen directly
 flutter test                                  # acceptance tests for the user stories
 ```
 
 Demo login: any Nigerian number, OTP **123456**. A number ending in `0` signs up as a new user (registration + consents).
+Pick **Facility** with a number ending in `0` to walk through facility onboarding from scratch.
+
+## How hospitals and pharmacies are onboarded (PRD §5.5, HN-005)
+
+1. The representative downloads the app, chooses **Facility** and signs up with phone + OTP (owner, manager, superintendent pharmacist or medical director).
+2. They either **claim an existing listing** (search → prove ownership) or **register a new facility** (Method A).
+3. Wizard: basics and licence number → **pin the exact entrance on the map** → services, opening hours and payment methods → **upload documents** required for that category (pharmacy: PCN premises + superintendent licence + CAC; hospital/clinic: HEFAMAA/MoH licence + medical director's MDCN licence; lab: MLSCN) → review and submit.
+4. Before submitting a new listing, **duplicate detection** offers to claim a similar nearby listing instead.
+5. A verification officer reviews it in the admin dashboard (target 72 hours): **approved** (published with the Verified badge), **returned for correction** (with a note; the rep fixes and resubmits), or **rejected**. In demo mode, a "play the verification officer" card lets you make that decision in the app, and an approved new facility appears in patients' Nearby search straight away.
+6. Once live, the rep sees views, calls, directions and prescription hand-offs. Listing edits go to admin approval first (GEO-10). Reps can reply to reviews and pick a **Basic (free) / Growth / Premium** plan. Paying never grants the Verified badge or changes ranking (PRD §6.2).
+
+Admins can also add facilities themselves (Method B) from the web admin dashboard.
 
 ## Switching to the real backend
 
@@ -57,6 +73,7 @@ lib/
     patient/                 home, nearby (map/list), facility, report, emergency, doctors, booking,
                              triage → payment → waiting room → consult room → summary,
                              prescriptions (QR + nearest pharmacies), appointments, records, wallet, family, profile
+    facility/                onboarding wizard (new or claim), review status, listing stats, edits, reviews, plans
     doctor/                  dashboard + live requests, consult workspace, prescription builder,
                              schedule & availability, patients, earnings & payouts, profile & verification
 ```

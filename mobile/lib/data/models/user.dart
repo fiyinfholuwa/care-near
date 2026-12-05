@@ -1,6 +1,8 @@
-enum UserRole { patient, doctor }
+/// Patients, doctors and facility representatives (PRD §9 roles) share one app.
+enum UserRole { patient, doctor, facility }
 
-UserRole userRoleFromString(String? v) => v == 'doctor' ? UserRole.doctor : UserRole.patient;
+UserRole userRoleFromString(String? v) =>
+    UserRole.values.firstWhere((r) => r.name == v, orElse: () => UserRole.patient);
 
 class AppUser {
   const AppUser({

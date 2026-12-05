@@ -2,7 +2,9 @@ import '../core/config/app_config.dart';
 import '../core/network/api_client.dart';
 import '../core/services/call_service.dart';
 import '../core/services/location_service.dart';
+import '../data/mock/mock_facility_owner_repository.dart';
 import '../data/mock/mock_repositories.dart';
+import '../data/models/models.dart';
 import '../data/remote/api_repositories.dart';
 import '../data/repositories/repositories.dart';
 
@@ -20,6 +22,7 @@ class AppDependencies {
     required this.payments,
     required this.profile,
     required this.practice,
+    required this.facilityOwner,
     required this.location,
     required this.calls,
     this.apiClient,
@@ -34,6 +37,7 @@ class AppDependencies {
   final PaymentRepository payments;
   final ProfileRepository profile;
   final PracticeRepository practice;
+  final FacilityOwnerRepository facilityOwner;
   final LocationService location;
   final CallService calls;
   final ApiClient? apiClient;
@@ -46,8 +50,12 @@ class AppDependencies {
     final doctors = MockDoctorRepository();
     final payments = MockPaymentRepository();
     final prescriptions = MockPrescriptionRepository();
+    final facilityOwner = MockFacilityOwnerRepository();
     return AppDependencies._(
-      auth: MockAuthRepository(),
+      auth: MockAuthRepository(onNewUser: (role) {
+        if (role == UserRole.facility) facilityOwner.resetForNewUser();
+      }),
+      facilityOwner: facilityOwner,
       facilities: MockFacilityRepository(),
       doctors: doctors,
       appointments: MockAppointmentRepository(doctors, payments),
@@ -74,6 +82,7 @@ class AppDependencies {
       payments: ApiPaymentRepository(api),
       profile: ApiProfileRepository(api),
       practice: ApiPracticeRepository(api),
+      facilityOwner: ApiFacilityOwnerRepository(api),
       location: DeviceLocationService(),
       // Replace with the chosen WebRTC provider's implementation.
       calls: MockCallService(),

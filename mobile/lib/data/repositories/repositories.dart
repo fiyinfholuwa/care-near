@@ -160,3 +160,40 @@ abstract interface class PracticeRepository {
   Future<EarningsSummary> earnings();
   Future<Payout> requestPayout(int amount);
 }
+
+/// Facility representatives: onboarding (PRD §5.5 Method A), claiming an
+/// existing listing, managing the live listing and subscriptions (HN-005).
+abstract interface class FacilityOwnerRepository {
+  /// Everything the facility home needs; `application` is null before onboarding.
+  Future<FacilityWorkspace> workspace();
+
+  /// Existing listings the representative may claim (search by name/area).
+  Future<List<Facility>> searchClaimable(String query);
+
+  /// Duplicate detection before a new listing is submitted.
+  Future<List<DuplicateCandidate>> findDuplicates(String name, LatLngPoint location);
+
+  /// Saves progress without submitting.
+  Future<FacilityApplication> saveDraft(FacilityApplication draft);
+
+  /// Uploads one document and returns the stored reference.
+  Future<UploadedDocument> uploadDocument(FacilityDocType type, String fileName);
+
+  /// Submits for admin review (new listing or claim).
+  Future<FacilityApplication> submit(FacilityApplication application);
+
+  /// GEO-10: edits to a live listing go to admin approval before publishing.
+  Future<ChangeRequest> requestListingChange(FacilityApplication changes, String summary);
+
+  Future<List<FacilityReview>> reviews();
+  Future<void> replyToReview(int index, String reply);
+
+  List<FacilityPlan> get plans;
+
+  /// Payment is verified server-side; subscribing never changes verification
+  /// status or search ranking (PRD §6.2).
+  Future<FacilitySubscription> subscribe(String planId, PaymentMethod method);
+
+  /// Demo only: lets a tester play the verification officer's decision.
+  Future<FacilityApplication> simulateReview(ApplicationStatus decision);
+}

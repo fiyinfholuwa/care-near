@@ -74,7 +74,21 @@ class _LoginScreenState extends State<LoginScreen> {
             const Text('Sign in or create an account with your phone number.'),
             const SizedBox(height: 26),
             _RoleSwitch(role: _role, onChanged: (r) => setState(() => _role = r)),
-            const SizedBox(height: 20),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: Padding(
+                key: ValueKey(_role),
+                padding: const EdgeInsets.only(top: 10, bottom: 14),
+                child: Text(
+                  switch (_role) {
+                    UserRole.patient => 'Find care near you and talk to a doctor in minutes.',
+                    UserRole.doctor => 'See patients on your schedule. Licence checked before your first consult.',
+                    UserRole.facility => 'Pharmacies, hospitals, clinics and labs: list your facility for free or claim an existing listing.',
+                  },
+                  style: const TextStyle(fontSize: 13, color: AppColors.inkSoft),
+                ),
+              ),
+            ),
             TextField(
               controller: _phone,
               keyboardType: TextInputType.phone,
@@ -128,24 +142,25 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text('Demo mode', style: TextStyle(fontWeight: FontWeight.w800)),
                     ]),
                     const SizedBox(height: 4),
-                    const Text('OTP code is 123456. Numbers ending in 0 sign up as a new user. Or jump straight in:',
+                    const Text('OTP code is 123456. Numbers ending in 0 sign up as a new user (try it as a Facility to see onboarding). Or jump straight in:',
                         style: TextStyle(fontSize: 13)),
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        Expanded(
-                          child: FilledButton.tonal(
-                            onPressed: _loading ? null : () => _demo(UserRole.patient),
-                            child: const Text('As patient'),
+                        for (final (role, label) in [
+                          (UserRole.patient, 'Patient'),
+                          (UserRole.doctor, 'Doctor'),
+                          (UserRole.facility, 'Facility'),
+                        ]) ...[
+                          if (role != UserRole.patient) const SizedBox(width: 8),
+                          Expanded(
+                            child: FilledButton.tonal(
+                              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46), padding: EdgeInsets.zero),
+                              onPressed: _loading ? null : () => _demo(role),
+                              child: Text(label),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FilledButton.tonal(
-                            onPressed: _loading ? null : () => _demo(UserRole.doctor),
-                            child: const Text('As doctor'),
-                          ),
-                        ),
+                        ],
                       ],
                     ),
                   ],
@@ -174,8 +189,9 @@ class _RoleSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SegmentedButton<UserRole>(
         segments: const [
-          ButtonSegment(value: UserRole.patient, icon: Icon(Icons.person_rounded), label: Text("I'm a patient")),
-          ButtonSegment(value: UserRole.doctor, icon: Icon(Icons.medical_services_rounded), label: Text("I'm a doctor")),
+          ButtonSegment(value: UserRole.patient, icon: Icon(Icons.person_rounded), label: Text('Patient')),
+          ButtonSegment(value: UserRole.doctor, icon: Icon(Icons.medical_services_rounded), label: Text('Doctor')),
+          ButtonSegment(value: UserRole.facility, icon: Icon(Icons.storefront_rounded), label: Text('Facility')),
         ],
         selected: {role},
         showSelectedIcon: false,

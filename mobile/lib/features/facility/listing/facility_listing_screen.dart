@@ -231,6 +231,7 @@ class _EditorState extends State<_Editor> {
         const SizedBox(height: 18),
         const SectionHeader('Photos'),
         GridView.count(
+          padding: EdgeInsets.zero,
           crossAxisCount: 3,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),

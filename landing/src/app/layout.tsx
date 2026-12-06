@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { DownloadProvider } from "@/components/ui/DownloadProvider";
+import { CookieConsentProvider } from "@/components/consent/CookieConsent";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -43,7 +44,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Skip to content
         </a>
-        <DownloadProvider>{children}</DownloadProvider>
+        <CookieConsentProvider>
+          <DownloadProvider>{children}</DownloadProvider>
+        </CookieConsentProvider>
       </body>
     </html>
   );

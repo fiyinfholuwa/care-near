@@ -295,6 +295,7 @@ class _Stats extends StatelessWidget {
       (Icons.star_rounded, profile.doctor.rating.toStringAsFixed(1), '${profile.doctor.reviewCount} reviews', AppColors.coral),
     ];
     return GridView.count(
+      padding: EdgeInsets.zero,
       crossAxisCount: 2,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),

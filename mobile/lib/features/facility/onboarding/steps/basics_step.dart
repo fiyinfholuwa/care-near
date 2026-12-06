@@ -44,6 +44,7 @@ class BasicsStep extends StatelessWidget {
         const Text('Category', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
         const SizedBox(height: 8),
         GridView.count(
+          padding: EdgeInsets.zero,
           crossAxisCount: 3,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),

@@ -2,13 +2,14 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { navLinks } from "@/data/content";
 import { useDownload } from "@/components/ui/DownloadProvider";
 
 export function Logo({ invert = false }: { invert?: boolean }) {
   return (
-    <a href="/#top" className="flex min-h-11 items-center gap-2" aria-label="CareNear home">
+    <Link href="/#top" className="flex min-h-11 items-center gap-2" aria-label="CareNear home">
       <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-white shadow-md shadow-primary/30">
         <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden="true">
           <path d="M32 10c-8.8 0-16 6.9-16 15.5C16 36.8 32 54 32 54s16-17.2 16-28.5C48 16.9 40.8 10 32 10z" fill="#fff" />
@@ -18,7 +19,7 @@ export function Logo({ invert = false }: { invert?: boolean }) {
       <span className={`text-xl font-extrabold tracking-tight ${invert ? "text-white" : "text-ink"}`}>
         Care<span className={invert ? "text-mint" : "text-primary"}>Near</span>
       </span>
-    </a>
+    </Link>
   );
 }
 
@@ -33,6 +34,36 @@ export function Navbar() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Arriving from another page at /#section: images and reveal animations
+  // above the target change height after the browser's first jump, so
+  // re-align once layout settles.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    const align = () => target.scrollIntoView({ block: "start" });
+    // Re-align whenever the page above the target changes size, for 2.5 s,
+    // unless the visitor starts scrolling themselves.
+    const ro = new ResizeObserver(align);
+    ro.observe(document.body);
+    const t = window.setTimeout(() => ro.disconnect(), 2500);
+    const stop = () => {
+      ro.disconnect();
+      clearTimeout(t);
+    };
+    align();
+    window.addEventListener("wheel", stop, { once: true, passive: true });
+    window.addEventListener("touchstart", stop, { once: true, passive: true });
+    window.addEventListener("keydown", stop, { once: true });
+    return () => {
+      stop();
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("keydown", stop);
+    };
   }, []);
 
   useEffect(() => {

@@ -37,6 +37,7 @@ class LiveView extends StatelessWidget {
               if (stats != null) ...[
                 const SectionHeader('Last 14 days'),
                 GridView.count(
+                  padding: EdgeInsets.zero,
                   crossAxisCount: 3,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),

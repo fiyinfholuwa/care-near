@@ -2,6 +2,7 @@ import { AlertTriangle, Mail, MessageCircle } from "lucide-react";
 import { disclaimer, footerLinks } from "@/data/content";
 import { siteConfig } from "@/config/site";
 import { Logo } from "./Navbar";
+import { CookieSettingsButton } from "@/components/consent/CookieConsent";
 
 const socials = [
   { label: "X (Twitter)", href: "https://x.com", path: "M18.9 2H22l-7.6 8.7L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8.1-9.3L1 2h7l4.8 6.3L18.9 2zm-1.2 18h1.9L7.4 3.9H5.4L17.7 20z" },
@@ -36,6 +37,9 @@ export function Footer() {
                   </a>
                 </li>
               ))}
+              <li>
+                <CookieSettingsButton className="inline-flex min-h-11 items-center text-left text-white/70 transition hover:text-white" />
+              </li>
             </ul>
             <ul className="mt-8 flex gap-3" aria-label="Social links">
               {socials.map((s) => (

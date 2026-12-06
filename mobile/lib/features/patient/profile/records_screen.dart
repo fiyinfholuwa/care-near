@@ -71,6 +71,7 @@ class RecordsScreen extends StatelessWidget {
               const SizedBox(height: 22),
               const SectionHeader('Vitals'),
               GridView.count(
+                padding: EdgeInsets.zero,
                 crossAxisCount: 2,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),

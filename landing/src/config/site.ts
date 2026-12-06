@@ -13,6 +13,8 @@ export const siteConfig = {
   ],
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://carenear.ng",
   apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || "",
+  /** GA4 measurement ID. Analytics loads only after cookie consent. */
+  gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "",
   appStoreUrl:
     process.env.NEXT_PUBLIC_APP_STORE_URL || "https://apps.apple.com/app/carenear",
   playStoreUrl:

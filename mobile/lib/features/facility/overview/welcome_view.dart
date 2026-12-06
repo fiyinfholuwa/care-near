@@ -11,7 +11,13 @@ import '../../../data/models/models.dart';
 
 /// Shown before a representative has started onboarding.
 class WelcomeView extends StatelessWidget {
-  const WelcomeView({super.key});
+  const WelcomeView({super.key, required this.onChanged});
+  final Future<void> Function() onChanged;
+
+  Future<void> _start(BuildContext context, ApplicationKind kind) async {
+    await context.push(Routes.facOnboarding, extra: kind);
+    await onChanged();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,14 +69,14 @@ class WelcomeView extends StatelessWidget {
                 title: 'Register a new facility',
                 body: 'Pharmacy, hospital, clinic, lab and more. About 10 minutes.',
                 primary: true,
-                onTap: () => context.push(Routes.facOnboarding, extra: ApplicationKind.newListing),
+                onTap: () => _start(context, ApplicationKind.newListing),
               ),
               const SizedBox(height: 12),
               _EntryCard(
                 icon: Icons.storefront_rounded,
                 title: 'Claim an existing listing',
                 body: 'Already on our map? Take ownership and keep it accurate.',
-                onTap: () => context.push(Routes.facOnboarding, extra: ApplicationKind.claim),
+                onTap: () => _start(context, ApplicationKind.claim),
               ),
               const SizedBox(height: 26),
               const SectionHeader('How it works'),

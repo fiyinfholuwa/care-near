@@ -46,7 +46,7 @@ class _FacilityOverviewScreenState extends State<FacilityOverviewScreen> {
             if (ws.isLive) {
               child = LiveView(workspace: ws, onChanged: _reload);
             } else if (ws.application == null) {
-              child = const WelcomeView();
+              child = WelcomeView(onChanged: _reload);
             } else {
               child = StatusView(application: ws.application!, onChanged: _reload);
             }

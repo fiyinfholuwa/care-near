@@ -1,12 +1,12 @@
 import { portraits } from "./images";
 
 export const navLinks = [
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Find care", href: "#find-care" },
-  { label: "Doctors", href: "#doctors" },
-  { label: "For Doctors", href: "#for-doctors" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "FAQ", href: "#faq" },
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "Find care", href: "/#find-care" },
+  { label: "Doctors", href: "/#doctors" },
+  { label: "For Doctors", href: "/#for-doctors" },
+  { label: "Pricing", href: "/#pricing" },
+  { label: "FAQ", href: "/#faq" },
 ] as const;
 
 export const hero = {
@@ -158,15 +158,16 @@ export const finalCta = {
 };
 
 export const footerLinks = [
-  { label: "About", href: "#" },
-  { label: "Careers", href: "#" },
-  { label: "Blog", href: "#" },
-  { label: "For Doctors", href: "#for-doctors" },
-  { label: "For Facilities", href: "#for-facilities" },
-  { label: "Privacy Policy", href: "#" },
-  { label: "Terms", href: "#" },
-  { label: "Telemedicine Consent", href: "#" },
-  { label: "Contact", href: "#" },
+  { label: "About", href: "/about" },
+  { label: "Careers", href: "/careers" },
+  { label: "Blog", href: "/blog" },
+  { label: "For Doctors", href: "/#for-doctors" },
+  { label: "For Facilities", href: "/#for-facilities" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+  { label: "Telemedicine Consent", href: "/telemedicine-consent" },
+  { label: "Cookie Policy", href: "/cookies" },
+  { label: "Contact", href: "/contact" },
 ] as const;
 
 export const disclaimer = "CareNear does not replace emergency services.";

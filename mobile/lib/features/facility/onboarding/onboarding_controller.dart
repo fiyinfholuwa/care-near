@@ -19,11 +19,12 @@ enum OnboardingStep {
 
 /// Holds the application being built and autosaves between steps.
 class OnboardingController extends ChangeNotifier {
-  OnboardingController(this._repo, this._origin, {ApplicationKind? initialKind}) : _initialKind = initialKind;
+  OnboardingController(this._repo, this._origin, {this.initialKind});
 
   final FacilityOwnerRepository _repo;
   final LatLngPoint _origin;
-  final ApplicationKind? _initialKind;
+  /// Preselected path from the overview (new listing vs claim).
+  final ApplicationKind? initialKind;
 
   late FacilityApplication app = _blank(ApplicationKind.newListing);
   OnboardingStep step = OnboardingStep.start;
@@ -61,9 +62,9 @@ class OnboardingController extends ChangeNotifier {
         kindChosen = true;
         resumed = true;
         step = OnboardingStep.basics;
-      } else if (_initialKind == ApplicationKind.newListing) {
+      } else if (initialKind == ApplicationKind.newListing) {
         chooseNew();
-      } else if (_initialKind == ApplicationKind.claim) {
+      } else if (initialKind == ApplicationKind.claim) {
         app = _blank(ApplicationKind.claim);
       }
     } finally {

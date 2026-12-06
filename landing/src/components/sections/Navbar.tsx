@@ -8,7 +8,7 @@ import { useDownload } from "@/components/ui/DownloadProvider";
 
 export function Logo({ invert = false }: { invert?: boolean }) {
   return (
-    <a href="#top" className="flex min-h-11 items-center gap-2" aria-label="CareNear home">
+    <a href="/#top" className="flex min-h-11 items-center gap-2" aria-label="CareNear home">
       <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-white shadow-md shadow-primary/30">
         <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden="true">
           <path d="M32 10c-8.8 0-16 6.9-16 15.5C16 36.8 32 54 32 54s16-17.2 16-28.5C48 16.9 40.8 10 32 10z" fill="#fff" />
@@ -36,7 +36,7 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    const ids = navLinks.map((l) => l.href.slice(1));
+    const ids = navLinks.map((l) => l.href.split("#")[1]);
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -62,7 +62,7 @@ export function Navbar() {
         <Logo />
         <ul className="hidden items-center gap-1 lg:flex">
           {navLinks.map((l) => {
-            const isActive = active === l.href.slice(1);
+            const isActive = active === l.href.split("#")[1];
             return (
               <li key={l.href}>
                 <a
